@@ -5,7 +5,7 @@
 **Related:**
 * [PRD](prd.md)
 * [PoC report](report.md)
-* [Architecture Decision Records (ADR deck)](adr/ADR.pptx)
+* [Architecture Decision Records (ADR deck)](adr/Predictive-Maintenance_ADR.pptx)
 * [Architecture diagram (draw.io)](architecture/architecture.drawio)
 
 ---

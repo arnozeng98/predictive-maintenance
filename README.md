@@ -8,7 +8,7 @@ Proof of concept that predicts whether an aircraft component will have an **unsc
 |---|---|
 | 📄 [Report](docs/report.md) | Approach, results, design decisions, production design, limitations |
 | 🛠 [Technical specification (TSD)](docs/tsd.md) | Data contracts, features, model, scoring service, APIs, monitoring, operations |
-| 🧭 [Architecture Decision Records (pptx)](docs/adr/ADR.pptx) | 13 ADRs with alternatives and consequences, including the architecture diagram |
+| 🧭 [Architecture Decision Records (pptx)](docs/adr/Predictive-Maintenance_ADR.pptx) | 13 ADRs with alternatives and consequences, including the architecture diagram |
 | 🗺 [Architecture diagram (draw.io)](docs/architecture/architecture.drawio) | AWS reference architecture ([PNG](docs/architecture/architecture.png)) |
 | 🖥 [MCC dashboard](docs/dashboard/index.html) | Static demo: daily risk list, reasons, approve / defer / reject, drift alerts |
 | 📋 [Task brief (PRD)](docs/prd.md) | Original assessment requirements |
@@ -62,7 +62,7 @@ python -m pdm.score --date 2025-06-30 --out risk_list.csv
 pytest -q
 
 python tools/build_architecture.py                  # docs/architecture/architecture.drawio
-python tools/build_adr_deck.py                      # docs/adr/ADR.pptx
+python tools/build_adr_deck.py                      # docs/adr/Predictive-Maintenance_ADR.pptx
 ```
 
 ## Mock dataset

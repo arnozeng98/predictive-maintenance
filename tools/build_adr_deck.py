@@ -1,6 +1,6 @@
 """Build the Architecture Decision Record deck.
 
-    python tools/build_adr_deck.py   ->  docs/adr/ADR.pptx
+    python tools/build_adr_deck.py   ->  docs/adr/Predictive-Maintenance_ADR.pptx
 Requires python-pptx and the figures produced by `python -m pdm.pipeline` and tools/build_architecture.py.
 """
 
@@ -16,7 +16,7 @@ from pptx.util import Emu, Inches, Pt
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
-OUT = DOCS / "adr" / "ADR.pptx"
+OUT = DOCS / "adr" / "Predictive-Maintenance_ADR.pptx"
 
 NAVY = RGBColor(0x23, 0x2F, 0x3E)
 ORANGE = RGBColor(0xFF, 0x99, 0x00)
@@ -231,13 +231,26 @@ def _header(slide, title, kicker=None, page=None):
     _text(slide, 0.45, 7.05, 8, 0.3, "Predictive Maintenance PoC · Architecture Decision Records", size=9, color=GREY)
 
 
-def _picture_fit(slide, path: Path, x, y, w, h):
+def _picture_fit(slide, path: Path, x, y, w, h, crop_top: float = 0.0):
+    """Insert an image scaled to fit the box; `crop_top` removes that fraction of the image height from the top."""
+    from io import BytesIO
+
     from PIL import Image
 
-    iw, ih = Image.open(path).size
+    im = Image.open(path)
+    if crop_top:
+        im = im.crop((0, round(im.size[1] * crop_top), im.size[0], im.size[1]))
+    iw, ih = im.size
     scale = min(w / iw, h / ih)
     pw, ph = iw * scale, ih * scale
-    slide.shapes.add_picture(str(path), Inches(x + (w - pw) / 2), Inches(y + (h - ph) / 2), Inches(pw), Inches(ph))
+    buf = BytesIO()
+    im.save(buf, format="PNG")
+    buf.seek(0)
+    slide.shapes.add_picture(buf, Inches(x + (w - pw) / 2), Inches(y + (h - ph) / 2), Inches(pw), Inches(ph))
+
+
+# The diagram has its own title block (top 62 of 1130 px); slides already carry a title, so drop it there.
+ARCH_TITLE_CROP = 62 / 1130
 
 
 def _section(slide, x, y, w, label, color):
@@ -285,8 +298,14 @@ def context_slide(prs, page):
 
 def architecture_slide(prs, page):
     s = prs.slides.add_slide(prs.slide_layouts[6])
-    _header(s, "Target architecture (AWS reference)", "OVERVIEW", page)
-    _picture_fit(s, DOCS / "architecture" / "architecture.png", 0.3, 1.05, 12.73, 5.95)
+    # Compact header so the diagram can use almost the whole slide.
+    _rect(s, 0, 0, 13.333, 0.55, NAVY)
+    _rect(s, 0, 0.55, 13.333, 0.04, ORANGE)
+    _text(s, 0.4, 0.08, 1.4, 0.4, "OVERVIEW", size=11, color=ORANGE, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+    _text(s, 1.55, 0.05, 11, 0.45, "Target architecture (AWS reference) · daily batch scoring", size=18, color=WHITE,
+          bold=True, anchor=MSO_ANCHOR.MIDDLE)
+    _picture_fit(s, DOCS / "architecture" / "architecture.png", 0.1, 0.65, 13.13, 6.75, crop_top=ARCH_TITLE_CROP)
+    _text(s, 12.6, 7.15, 0.6, 0.3, str(page), size=10, color=GREY, align=PP_ALIGN.RIGHT)
 
 
 def index_slide(prs, page):
@@ -365,7 +384,8 @@ def adr_slide(prs, a, page):
                     run.font.color.rgb = WHITE if ri == 0 else NAVY
     if img:
         top = 1.55 + alt_h + 0.25
-        _picture_fit(s, DOCS / img, rx, top, rw, 6.95 - top)
+        _picture_fit(s, DOCS / img, rx, top, rw, 6.95 - top,
+                     crop_top=ARCH_TITLE_CROP if img.startswith("architecture/") else 0.0)
 
 
 def closing_slide(prs, page):
