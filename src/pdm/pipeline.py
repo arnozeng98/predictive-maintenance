@@ -18,9 +18,11 @@ import pandas as pd  # noqa: E402
 from sklearn.metrics import precision_recall_curve  # noqa: E402
 
 from pdm import config as C  # noqa: E402
+from pdm.dashboard import build as build_dashboard  # noqa: E402
 from pdm.data import load_raw, load_truth  # noqa: E402
 from pdm.evaluation import (  # noqa: E402
     alerts_per_100,
+    apply_alert_cap,
     event_table,
     operating_point,
     ranking_metrics,
@@ -143,7 +145,10 @@ def main() -> None:
         metrics["lightgbm_best_iteration"] = int(champion.clf.best_iteration_)
     thr = thresholds[champion_name]
     st = scores[champion_name][1]
-    test = test.assign(risk_score=st, alert=st >= thr)
+    test = test.assign(risk_score=st, alert=apply_alert_cap(test, st, thr))
+    metrics["alert_cap_binding_days"] = int(
+        (pd.Series(st >= thr, index=test.index).groupby(test.date).sum() > test.groupby("date").size() * C.MAX_ALERTS_PER_100 / 100).sum()
+    )
 
     # ------------------------------------------------------ segment analysis
     seg_rows = []
@@ -354,6 +359,7 @@ def main() -> None:
     (C.RESULTS_DIR / "example_predictions.md").write_text(to_md(top10, "{:.3f}"), encoding="utf-8")
     (C.RESULTS_DIR / "metrics.json").write_text(json.dumps(metrics, indent=2, default=str), encoding="utf-8")
     joblib.dump(dict(feature_builder=fb, model=champion, threshold=thr, features=FEATURES), C.ARTIFACT_DIR / "model.joblib")
+    build_dashboard()
     print(to_md(show))
     print(to_md(segments))
     print(to_md(stress))

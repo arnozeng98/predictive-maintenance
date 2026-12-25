@@ -197,6 +197,7 @@
   },
   "champion": "lightgbm",
   "lightgbm_best_iteration": 685,
+  "alert_cap_binding_days": 0,
   "segments": [
     {
       "segment": "all",
