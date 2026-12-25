@@ -41,7 +41,13 @@ EDGE = (
 STORAGE, ANALYTICS, ML, COMPUTE, INTEGRATION, DATABASE, SECURITY, MGMT, DEVOPS = (
     "#7AA116", "#8C4FFF", "#01A88D", "#ED7100", "#E7157B", "#C925D1", "#DD344C", "#E7157B", "#C925D1",
 )
-BLUE, GREEN, RED, GREY, ORANGE = "#147EBA", "#1E8900", "#C7131F", "#545B64", "#ED7100"
+BLUE, GREEN, RED, GREY, ORANGE = "#147EBA", "#1E8900", "#7B3FBF", "#545B64", "#ED7100"
+ST_RED = "#E63C4F"  # highlight for what this repository implements (ST Engineering brand red)
+POC_FRAME = f"rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor={ST_RED};strokeWidth=3;"
+POC_BADGE = (
+    f"rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor={ST_RED};strokeColor=none;fontColor=#FFFFFF;"
+    "fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;"
+)
 
 
 def _attr(s: str) -> str:
@@ -62,9 +68,16 @@ class Diagram:
         )
         return cid
 
-    def icon(self, cid, label, icon, fill, x, y, size=52):
+    def icon(self, cid, label, icon, fill, x, y, size=52, poc: str | None = None):
         style = ICON.format(fill=fill, icon=icon) + f"labelBackgroundColor={self.bg};"
+        if poc:
+            self.poc_badge(cid, poc, x + size / 2, y - 25)
+            self._add(f"{cid}_poc", "", POC_FRAME, x - 7, y - 7, size + 14, size + 14, True)
         return self._add(cid, label, style, x, y, size, size)
+
+    def poc_badge(self, cid, text, cx, y, width=None):
+        width = width or max(70, 6.2 * len(text) + 34)
+        return self._add(f"{cid}_badge", f"★ PoC · {text}", POC_BADGE, cx - width / 2, y, width, 17)
 
     def generic(self, cid, label, icon, x, y, size=48):
         return self._add(cid, label, GENERIC.format(icon=icon) + "labelBackgroundColor=#ffffff;", x, y, size, size)
@@ -110,6 +123,12 @@ def build() -> str:
     d.text("title", "<b style='font-size:20px'>Predictive Maintenance – Unscheduled Removal Risk (next 30 flight cycles)</b>"
            "<br><span style='color:#5A6C86'>Production reference architecture · daily batch scoring · AWS</span>",
            20, 10, 1000, 50)
+    d._add("legend_box", "", f"rounded=1;arcSize=10;html=1;fillColor=#FFF5F6;strokeColor={ST_RED};strokeWidth=2;",
+           1180, 8, 760, 54)
+    d._add("legend_frame", "", POC_FRAME, 1194, 20, 30, 30)
+    d.text("legend_poc", f"<b style='color:{ST_RED}'>THIS PROJECT (PoC)</b> – red frame / ★ badge = implemented and validated in "
+           "this repository (src/pdm, tests, docs). Unmarked services = production target design.",
+           1236, 12, 696, 46, "text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#232F3E;whiteSpace=wrap;")
 
     # ---------------------------------------------------------------- sources
     d.group("g_src", "Airline / MRO systems", "group_corporate_data_center", "#5A6C86", 20, 80, 230, 800)
@@ -117,6 +136,7 @@ def build() -> str:
     d.generic("cms", "Central Maintenance<br>System (fault msgs)", "traditional_server", 111, 340)
     d.generic("amos", "M&amp;E system AMOS / TRAX<br>(installs, removals,<br>MEL, work orders)", "generic_database", 111, 520)
     d.generic("shop", "Shop findings /<br>teardown reports", "documents", 111, 720)
+    d.poc_badge("src", "simulate.py mock data", 135, 120, width=190)
 
     # ------------------------------------------------------------- AWS cloud
     d.group("g_aws", "AWS Cloud (private VPC, single region)", "group_aws_cloud_alt", "#232F3E", 280, 80, 1400, 1000)
@@ -124,35 +144,35 @@ def build() -> str:
     d.lane("l_ingest", "① Ingest &amp; store", 300, 120, 340, 760, stroke="#3F8624", fill="#F4F9EC")
     d.icon("firehose", "Kinesis Data Firehose<br>(ACMS + fault stream)", "kinesis_data_firehose", ANALYTICS, 340, 200)
     d.icon("transfer", "AWS Transfer Family<br>(SFTP / API extracts)", "transfer_family", STORAGE, 340, 560)
-    d.icon("s3", "Amazon S3 data lake<br>raw · curated · labels", "s3", STORAGE, 540, 380)
-    d.icon("glue", "AWS Glue ETL +<br>Data Quality rules", "glue", ANALYTICS, 540, 560)
+    d.icon("s3", "Amazon S3 data lake<br>raw · curated · labels", "s3", STORAGE, 540, 380, poc="data/raw · data.py")
+    d.icon("glue", "AWS Glue ETL +<br>Data Quality rules", "glue", ANALYTICS, 540, 560, poc="cleaning · DQ")
     d.icon("athena", "Amazon Athena<br>(ad-hoc analysis)", "athena", ANALYTICS, 540, 740)
 
     d.lane("l_ml", "② Features &amp; training", 670, 120, 330, 760, stroke="#01A88D", fill="#EEF8F6")
-    d.icon("fstore", "SageMaker Feature Store<br>point-in-time features", "sagemaker", ML, 720, 380)
-    d.icon("pipe", "SageMaker Pipelines<br>train · time split ·<br>threshold selection", "sagemaker", ML, 720, 560)
-    d.icon("registry", "Model Registry<br>champion / challenger", "sagemaker", ML, 900, 560)
+    d.icon("fstore", "SageMaker Feature Store<br>point-in-time features", "sagemaker", ML, 720, 380, poc="features.py")
+    d.icon("pipe", "SageMaker Pipelines<br>train · time split ·<br>threshold selection", "sagemaker", ML, 720, 560, poc="pipeline · split · models")
+    d.icon("registry", "Model Registry<br>champion / challenger", "sagemaker", ML, 900, 560, poc="model.joblib")
     d.icon("ecr", "Amazon ECR<br>(pdm container)", "ecr", COMPUTE, 900, 740)
 
     d.lane("l_score", "③ Daily batch scoring", 1030, 120, 300, 390, stroke="#B0084D", fill="#FDF1F7")
     d.icon("sched", "EventBridge Scheduler<br>02:00 local", "eventbridge", INTEGRATION, 1065, 200)
     d.icon("sfn", "Step Functions<br>scoring workflow", "step_functions", INTEGRATION, 1235, 200)
-    d.icon("batch", "SageMaker<br>Batch Transform", "sagemaker", ML, 1065, 380)
-    d.icon("aurora", "Aurora PostgreSQL<br>risk table (score,<br>alert, top reasons)", "aurora", DATABASE, 1235, 380)
+    d.icon("batch", "SageMaker<br>Batch Transform", "sagemaker", ML, 1065, 380, poc="score.py")
+    d.icon("aurora", "Aurora PostgreSQL<br>risk table (score,<br>alert, top reasons)", "aurora", DATABASE, 1235, 380, poc="risk_scores.csv")
 
     d.lane("l_serve", "④ Serve &amp; integrate", 1360, 120, 300, 390, stroke="#D45B07", fill="#FEF5EC")
-    d.icon("dash", "Risk dashboard<br>(App Runner)", "app_runner", COMPUTE, 1395, 200)
-    d.icon("lambda", "Lambda: work-order<br>sync (dedupe, cap 5%)", "lambda", COMPUTE, 1565, 200)
+    d.icon("dash", "Risk dashboard<br>(App Runner)", "app_runner", COMPUTE, 1395, 200, poc="dashboard.py")
+    d.icon("lambda", "Lambda: work-order<br>sync (dedupe, cap 5%)", "lambda", COMPUTE, 1565, 200, poc="alert cap")
     d.icon("apigw", "API Gateway<br>Risk API (read)", "api_gateway", INTEGRATION, 1395, 380)
     d.icon("sns", "Amazon SNS<br>alert digest", "sns", INTEGRATION, 1565, 380)
 
-    d.lane("l_mon", "⑤ Monitor &amp; retrain", 1030, 540, 630, 340, stroke="#C7131F", fill="#FDF0F1")
-    d.icon("monitor", "SageMaker Model Monitor<br>data quality · PSI ·<br>realised recall (lag 30 cyc)", "sagemaker", ML, 1065, 620)
-    d.icon("cw", "CloudWatch dashboards<br>&amp; alarms (alert rate, base<br>offsets, lot reliability)", "cloudwatch_2", MGMT, 1300, 620)
+    d.lane("l_mon", "⑤ Monitor &amp; retrain", 1030, 540, 630, 340, stroke="#7B3FBF", fill="#F5F0FB")
+    d.icon("monitor", "SageMaker Model Monitor<br>data quality · PSI ·<br>realised recall (lag 30 cyc)", "sagemaker", ML, 1065, 620, poc="monitoring.py")
+    d.icon("cw", "CloudWatch dashboards<br>&amp; alarms (alert rate, base<br>offsets, lot reliability)", "cloudwatch_2", MGMT, 1300, 620, poc="monitoring charts")
     d.icon("retrain", "EventBridge rule<br>monthly / on drift", "eventbridge", INTEGRATION, 1540, 620)
     d.text("mon_note", "Alarm thresholds: feature PSI &gt; 0.2 · alerts &gt; 4.5 per 100 for 3 days · recall &lt; 80% (rolling quarter) · "
            "|base sensor offset| &gt; 0.5σ · lot removal rate &gt; 1.5× fleet", 1050, 800, 600, 36,
-           "text;html=1;align=left;verticalAlign=middle;fontSize=10;fontColor=#C7131F;whiteSpace=wrap;")
+           "text;html=1;align=left;verticalAlign=middle;fontSize=10;fontColor=#7B3FBF;whiteSpace=wrap;")
 
     d.lane("l_sec", "Security, governance &amp; CI/CD", 300, 910, 1360, 150, stroke="#DD344C", fill="#FFFFFF")
     for i, (cid, label, icon, fill) in enumerate(
@@ -166,7 +186,8 @@ def build() -> str:
             ("codepipeline", "CodePipeline<br>build → deploy", "codepipeline", DEVOPS),
         ]
     ):
-        d.icon(cid, label, icon, fill, 360 + i * 185, 955, 48)
+        poc = {"codecommit": "this repo", "codebuild": "pytest"}.get(cid)
+        d.icon(cid, label, icon, fill, 360 + i * 185, 955, 48, poc=poc)
 
     # ------------------------------------------------------------------ users
     d.group("g_users", "Users", "group_account", "#5A6C86", 1710, 80, 230, 800)
@@ -225,7 +246,7 @@ def build() -> str:
 
     d.text("legend", "<b>Flows</b>&nbsp;&nbsp; <font color='#147EBA'>━ data ingestion</font> &nbsp; "
            "<font color='#1E8900'>━ features / model</font> &nbsp; <font color='#ED7100'>━ scoring &amp; integration</font> &nbsp; "
-           "<font color='#C7131F'>━ monitoring &amp; retraining</font> &nbsp; <font color='#545B64'>┅ human / CI</font>",
+           "<font color='#7B3FBF'>━ monitoring &amp; retraining</font> &nbsp; <font color='#545B64'>┅ human / CI</font>",
            20, 1092, 1100, 24)
     return d.xml("Production architecture")
 

@@ -33,7 +33,7 @@ This document specifies how the predictive-maintenance model is built, served, i
 
 ![Architecture](architecture/architecture.png)
 
-The source is [architecture.drawio](architecture/architecture.drawio). It can be edited in draw.io or regenerated with `python tools/build_architecture.py`.
+The source is [architecture.drawio](architecture/architecture.drawio). It can be edited in draw.io or regenerated with `python tools/build_architecture.py`. Components with a **red frame and ★ PoC badge** are implemented and validated in this repository; unmarked services are the production target.
 
 | Layer | PoC implementation (this repo) | Production component |
 |---|---|---|

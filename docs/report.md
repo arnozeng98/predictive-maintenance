@@ -250,6 +250,8 @@ The detailed design is in the [Technical Specification Document](tsd.md), and th
 
 ![Architecture](architecture/architecture.png)
 
+Components with a **red frame and ★ PoC badge** are implemented and validated in this repository; unmarked services are the production target.
+
 Logical flow:
 
 ```mermaid
