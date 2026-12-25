@@ -69,7 +69,7 @@ python tools/build_adr_deck.py                      # docs/adr/ADR.pptx
 
 The dataset is synthetic and fully reproducible: `python -m pdm.simulate` (seed 42) writes 8 CSV tables (about 38 MB; 9 MB zipped) to `data/raw/`. The tables are described in the report's data dictionary. A zipped copy is published here:
 
-**Download:** _<add public Google Drive / OneDrive link>_
+**Download:** [mock_dataset.zip on OneDrive](https://1drv.ms/u/c/df68911c068015b1/IQDhiMQDs_78QLkRmHM03RYLAZsi456u04OmU-4OskKvY5M?e=FW0ynE) (9.4 MB; unzip into `data/raw/`)
 
 ## License
 
