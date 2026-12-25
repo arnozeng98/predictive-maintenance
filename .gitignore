@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Generated mock dataset and model artefacts
+data/
+artifacts/
+
