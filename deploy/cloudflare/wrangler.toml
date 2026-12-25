@@ -1,0 +1,8 @@
+# Custom domain for the docs site: pdm.arnozeng.com -> GitHub Pages (arnozeng98.github.io/predictive-maintenance)
+# Deploy: cd deploy/cloudflare && npx wrangler deploy
+# The Workers Custom Domain creates the DNS record and TLS certificate automatically.
+name = "pdm-docs-proxy"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "pdm.arnozeng.com", custom_domain = true }]
