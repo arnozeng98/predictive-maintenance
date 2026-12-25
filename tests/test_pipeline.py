@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from pdm import config as C
-from pdm.evaluation import operating_point
+from pdm.evaluation import apply_alert_cap, operating_point
 from pdm.features import FeatureBuilder, window_mean, window_sum, _group_start
 from pdm.simulate import FleetSimulator
 from pdm.split import make_splits
@@ -59,6 +59,14 @@ def test_split_prevents_temporal_and_aircraft_leakage(built):
     # No training label depends on a removal that happens after the training cutoff
     assert (train.loc[train.label.eq(1), "removal_date"] <= pd.Timestamp(C.TRAIN_END)).all()
     assert (val.loc[val.label.eq(1), "removal_date"] <= pd.Timestamp(C.VAL_END)).all()
+
+
+def test_alert_cap_limits_daily_alerts_to_highest_scores():
+    df = pd.DataFrame({"date": pd.to_datetime(["2025-01-01"] * 40 + ["2025-01-02"] * 40)})
+    score = np.r_[np.linspace(0.99, 0.6, 40), np.linspace(0.3, 0.1, 40)]
+    alert = apply_alert_cap(df, score, threshold=0.5, max_per_100=5)
+    assert alert[:40].sum() == 2 and alert[:2].all()  # 5% of 40 active, top scores kept
+    assert alert[40:].sum() == 0  # below threshold: cap never adds alerts
 
 
 def test_operating_point_counts_alert_budget_and_events():

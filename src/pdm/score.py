@@ -13,6 +13,7 @@ import pandas as pd
 
 from pdm.config import ARTIFACT_DIR, RAW_DIR
 from pdm.data import load_raw
+from pdm.evaluation import apply_alert_cap
 from pdm.explain import top_drivers
 
 
@@ -24,7 +25,7 @@ def score_date(raw: dict[str, pd.DataFrame], bundle: dict, date: str | pd.Timest
         raise ValueError(f"No active components on {date.date()}")
     model = bundle["model"]
     day["risk_score"] = model.predict_proba(day)[:, 1]
-    day["alert"] = day.risk_score >= bundle["threshold"]
+    day["alert"] = apply_alert_cap(day, day.risk_score.to_numpy(), bundle["threshold"])
     day["top_drivers"] = top_drivers(model.contributions(day), day)
     cols = ["date", "aircraft_id", "position", "part_number", "serial_number", "risk_score", "alert", "top_drivers"]
     return day.sort_values("risk_score", ascending=False)[cols].reset_index(drop=True)

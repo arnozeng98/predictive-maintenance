@@ -37,6 +37,16 @@ def new_alerts(df: pd.DataFrame, alert: np.ndarray) -> pd.Series:
     return (a.loc[order] & ~prev).reindex(df.index)
 
 
+def apply_alert_cap(df: pd.DataFrame, score: np.ndarray, threshold: float,
+                    max_per_100: float = C.MAX_ALERTS_PER_100) -> np.ndarray:
+    """Alert = score above threshold, but never more than `max_per_100` per 100 active components on a day
+    (highest scores win). Protects the MCC's daily capacity if the score distribution shifts."""
+    s = pd.Series(score, index=df.index)
+    rank = s.groupby(df.date).rank(ascending=False, method="first")
+    cap = np.floor(df.groupby("date").date.transform("size") * max_per_100 / 100)
+    return ((s >= threshold) & (rank <= cap)).to_numpy()
+
+
 def operating_point(df: pd.DataFrame, score: np.ndarray, threshold: float) -> dict:
     alert = score >= threshold
     y = df.label.to_numpy()
