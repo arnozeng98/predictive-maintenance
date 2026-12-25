@@ -18,16 +18,18 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 OUT = DOCS / "adr" / "Predictive-Maintenance_ADR.pptx"
 
-NAVY = RGBColor(0x23, 0x2F, 0x3E)
-ORANGE = RGBColor(0xFF, 0x99, 0x00)
-GREY = RGBColor(0x5A, 0x6C, 0x86)
-LIGHT = RGBColor(0xF4, 0xF6, 0xF8)
-LINE = RGBColor(0xE3, 0xE7, 0xEC)
-GREEN = RGBColor(0x1E, 0x89, 0x00)
-RED = RGBColor(0xC7, 0x13, 0x1F)
-TEAL = RGBColor(0x01, 0xA8, 0x8D)
+# ST Engineering visual identity (taken from stengg.com stylesheet): brand red, charcoal greys, Inter.
+ST_RED = RGBColor(0xE6, 0x3C, 0x4F)
+ST_RED_DARK = RGBColor(0xB8, 0x23, 0x36)
+RED_TINT = RGBColor(0xFD, 0xEC, 0xEE)
+CHARCOAL = RGBColor(0x38, 0x38, 0x38)
+INK = RGBColor(0x11, 0x18, 0x27)
+GREY = RGBColor(0x6B, 0x72, 0x80)
+LIGHT = RGBColor(0xF3, 0xF4, 0xF6)
+LINE = RGBColor(0xE5, 0xE7, 0xEB)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
-FONT = "Segoe UI"
+FONT = "Inter"
+FOOTER = "Predictive Maintenance · Architecture Decision Records"
 
 ADRS = [
     dict(
@@ -189,8 +191,13 @@ ADRS = [
 
 
 # ------------------------------------------------------------------ helpers
-def _text(slide, x, y, w, h, paras, size=12, color=NAVY, bold=False, anchor=MSO_ANCHOR.TOP, align=PP_ALIGN.LEFT,
-          bullet=False, spacing=4):
+def _style_run(run, size, color, bold=False):
+    run.font.size, run.font.bold, run.font.name = Pt(size), bold, FONT
+    run.font.color.rgb = color
+
+
+def _text(slide, x, y, w, h, paras, size=12, color=INK, bold=False, anchor=MSO_ANCHOR.TOP, align=PP_ALIGN.LEFT,
+          bullet=False, spacing=4, bullet_color=ST_RED):
     tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = tb.text_frame
     tf.word_wrap = True
@@ -200,35 +207,61 @@ def _text(slide, x, y, w, h, paras, size=12, color=NAVY, bold=False, anchor=MSO_
         para = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         para.alignment = align
         para.space_after = Pt(spacing)
+        if bullet:
+            marker = para.add_run()
+            marker.text = "■  "
+            _style_run(marker, size * 0.6, bullet_color, bold=True)
         run = para.add_run()
-        run.text = ("•  " if bullet else "") + p.replace("`", "")
-        run.font.size, run.font.bold, run.font.name = Pt(size), bold, FONT
-        run.font.color.rgb = color
+        run.text = p.replace("`", "")
+        _style_run(run, size, color, bold)
     return tb
 
 
-def _rect(slide, x, y, w, h, fill, line=None, shape=MSO_SHAPE.RECTANGLE):
+def _rect(slide, x, y, w, h, fill, line=None, shape=MSO_SHAPE.RECTANGLE, line_w=1.0):
     s = slide.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h))
-    s.fill.solid()
-    s.fill.fore_color.rgb = fill
+    if fill is None:
+        s.fill.background()
+    else:
+        s.fill.solid()
+        s.fill.fore_color.rgb = fill
     if line is None:
         s.line.fill.background()
     else:
         s.line.color.rgb = line
-        s.line.width = Pt(1)
+        s.line.width = Pt(line_w)
     s.shadow.inherit = False
     return s
 
 
-def _header(slide, title, kicker=None, page=None):
-    _rect(slide, 0, 0, 13.333, 0.9, NAVY)
-    _rect(slide, 0, 0.9, 13.333, 0.05, ORANGE)
-    if kicker:
-        _text(slide, 0.45, 0.08, 9, 0.3, kicker, size=11, color=ORANGE, bold=True)
-    _text(slide, 0.45, 0.3 if kicker else 0.2, 11, 0.55, title, size=22, color=WHITE, bold=True)
+def _pill(slide, x, y, w, h, text, fill, color=WHITE, size=10):
+    b = _rect(slide, x, y, w, h, fill, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+    b.adjustments[0] = 0.5
+    tf = b.text_frame
+    tf.margin_top = tf.margin_bottom = 0
+    tf.text = text
+    for p in tf.paragraphs:
+        p.alignment = PP_ALIGN.CENTER
+        for r in p.runs:
+            _style_run(r, size, color, bold=True)
+    return b
+
+
+def _footer(slide, page):
+    _rect(slide, 0.5, 7.0, 12.33, 0.01, LINE)
+    _text(slide, 0.45, 7.05, 8, 0.3, FOOTER, size=9, color=GREY)
     if page:
-        _text(slide, 12.2, 7.05, 0.9, 0.3, str(page), size=10, color=GREY, align=PP_ALIGN.RIGHT)
-    _text(slide, 0.45, 7.05, 8, 0.3, "Predictive Maintenance PoC · Architecture Decision Records", size=9, color=GREY)
+        _text(slide, 12.2, 7.05, 0.65, 0.3, f"{page:02d}", size=10, color=ST_RED, bold=True, align=PP_ALIGN.RIGHT)
+
+
+def _header(slide, title, kicker=None, page=None):
+    """White header: red kicker, charcoal title, short red rule, thin grey divider (ST Engineering style)."""
+    _rect(slide, 0, 0, 0.18, 1.05, ST_RED)
+    if kicker:
+        _text(slide, 0.45, 0.2, 9, 0.3, kicker.upper(), size=11, color=ST_RED, bold=True)
+    _text(slide, 0.45, 0.42 if kicker else 0.3, 10.5, 0.55, title, size=24, color=INK, bold=True)
+    _rect(slide, 0.5, 1.02, 0.9, 0.05, ST_RED)
+    _rect(slide, 1.4, 1.04, 11.43, 0.01, LINE)
+    _footer(slide, page)
 
 
 def _picture_fit(slide, path: Path, x, y, w, h, crop_top: float = 0.0):
@@ -249,33 +282,59 @@ def _picture_fit(slide, path: Path, x, y, w, h, crop_top: float = 0.0):
     slide.shapes.add_picture(buf, Inches(x + (w - pw) / 2), Inches(y + (h - ph) / 2), Inches(pw), Inches(ph))
 
 
-# The diagram has its own title block (top 62 of 1130 px); slides already carry a title, so drop it there.
-ARCH_TITLE_CROP = 62 / 1130
+# The diagram has its own title and legend row (top 64 of 1130 px); slides carry their own title and legend.
+ARCH_TITLE_CROP = 64 / 1130
 
 
-def _section(slide, x, y, w, label, color):
-    _rect(slide, x, y + 0.07, 0.07, 0.24, color)
-    _text(slide, x + 0.15, y, w, 0.35, label, size=13, color=color, bold=True)
+def _section(slide, x, y, w, label, color=INK):
+    _rect(slide, x, y + 0.09, 0.12, 0.12, ST_RED)
+    _text(slide, x + 0.2, y, w, 0.35, label.upper(), size=11.5, color=color, bold=True)
+
+
+def _table(slide, x, y, w, h, header, rows, widths, size=10.5):
+    tbl = slide.shapes.add_table(len(rows) + 1, len(header), Inches(x), Inches(y), Inches(w), Inches(h)).table
+    for i, cw in enumerate(widths):
+        tbl.columns[i].width = Inches(cw)
+    for j, v in enumerate(header):
+        tbl.cell(0, j).text = v
+    for i, row in enumerate(rows, start=1):
+        for j, v in enumerate(row):
+            tbl.cell(i, j).text = v
+    for ri, r in enumerate(tbl.rows):
+        for c in r.cells:
+            c.fill.solid()
+            c.fill.fore_color.rgb = CHARCOAL if ri == 0 else (WHITE if ri % 2 else LIGHT)
+            c.margin_top = c.margin_bottom = Inches(0.03)
+            c.margin_left = Inches(0.08)
+            for p in c.text_frame.paragraphs:
+                for run in p.runs:
+                    _style_run(run, size, WHITE if ri == 0 else INK, bold=ri == 0)
+    return tbl
 
 
 # ------------------------------------------------------------------- slides
 def title_slide(prs):
     s = prs.slides.add_slide(prs.slide_layouts[6])
-    _rect(s, 0, 0, 13.333, 7.5, NAVY)
-    _rect(s, 0.8, 2.2, 0.12, 2.2, ORANGE)
-    _text(s, 1.1, 2.1, 11, 0.5, "PREDICTIVE MAINTENANCE · AIRCRAFT COMPONENTS", size=14, color=ORANGE, bold=True)
-    _text(s, 1.1, 2.6, 11, 1.2, "Architecture Decision Records", size=40, color=WHITE, bold=True)
-    _text(s, 1.1, 3.6, 11, 0.9, "Unscheduled removal risk within the next 30 flight cycles — PoC and production design",
-          size=18, color=RGBColor(0xC8, 0xD1, 0xDC))
-    _text(s, 1.1, 6.2, 11, 0.4, "13 decisions · status: Accepted (PoC) · see docs/tsd.md and docs/report.md for detail",
-          size=12, color=RGBColor(0xAA, 0xB7, 0xC4))
+    _rect(s, 0, 0, 13.333, 7.5, WHITE)
+    # Bold red block with an angled edge, echoing the brand's geometric style
+    blk = _rect(s, 8.6, 0, 4.733, 7.5, ST_RED, shape=MSO_SHAPE.PARALLELOGRAM)
+    blk.adjustments[0] = 0.25
+    _rect(s, 10.0, 0, 3.333, 7.5, ST_RED)
+    _rect(s, 0.8, 1.9, 0.1, 3.3, ST_RED)
+    _text(s, 1.1, 1.8, 7.6, 0.4, "PREDICTIVE MAINTENANCE · AIRCRAFT COMPONENTS", size=13, color=ST_RED, bold=True)
+    _text(s, 1.1, 2.25, 7.6, 1.6, "Architecture Decision Records", size=44, color=INK, bold=True)
+    _text(s, 1.1, 3.95, 7.4, 1.2, "Unscheduled removal risk within the next 30 flight cycles — PoC and production design",
+          size=18, color=CHARCOAL)
+    _text(s, 1.1, 6.3, 7.6, 0.4, "13 decisions  ·  status: Accepted (PoC)  ·  detail in docs/tsd.md and docs/report.md",
+          size=11, color=GREY)
+    _text(s, 10.3, 5.9, 2.8, 1.0, ["ADR deck", "v1.0 · Dec 2026"], size=14, color=WHITE, bold=True, align=PP_ALIGN.RIGHT)
 
 
 def context_slide(prs, page):
     s = prs.slides.add_slide(prs.slide_layouts[6])
-    _header(s, "Decision drivers and PoC outcome", "CONTEXT", page)
-    _section(s, 0.5, 1.2, 6, "Requirements (PRD)", NAVY)
-    _text(s, 0.5, 1.65, 6.1, 3.2, [
+    _header(s, "Decision drivers and PoC outcome", "Context", page)
+    _section(s, 0.5, 1.35, 6, "Requirements (PRD)")
+    _text(s, 0.5, 1.8, 6.1, 3.0, [
         "Risk score for every installed component",
         "≥ 80% of unscheduled removals detected",
         "≤ 5 alerts per 100 active components",
@@ -284,113 +343,80 @@ def context_slide(prs, page):
         "Handle new components, missing data and drift",
         "Deployment, monitoring, retraining, MRO workflow integration",
     ], size=13, bullet=True)
-    _section(s, 0.5, 4.75, 6, "Quality attributes", NAVY)
+    _section(s, 0.5, 4.75, 6, "Quality attributes")
     _text(s, 0.5, 5.2, 6.1, 1.7, ["Auditability and human control (Part-145)", "Robustness to drift and data gaps",
                                   "Low operating cost, daily cadence", "Reproducibility"], size=13, bullet=True)
     kpis = [("86.7%", "removals detected (test)"), ("2.6", "alerts / 100 active (mean)"), ("3.7", "worst-day alerts / 100"),
             ("0.76", "PR-AUC (LightGBM)"), ("12", "false work orders vs 132 rule"), ("98%", "recall on held-out aircraft")]
     for i, (v, label) in enumerate(kpis):
-        x, y = 7.0 + (i % 2) * 3.0, 1.25 + (i // 2) * 1.85
-        _rect(s, x, y, 2.8, 1.6, LIGHT, LINE)
-        _text(s, x + 0.2, y + 0.2, 2.5, 0.7, v, size=30, color=TEAL if i < 2 else NAVY, bold=True)
-        _text(s, x + 0.2, y + 0.95, 2.5, 0.5, label, size=12, color=GREY)
+        x, y = 7.0 + (i % 2) * 2.95, 1.4 + (i // 2) * 1.82
+        _rect(s, x, y, 2.75, 1.6, WHITE, LINE)
+        _rect(s, x, y, 0.07, 1.6, ST_RED if i < 2 else CHARCOAL)
+        _text(s, x + 0.25, y + 0.18, 2.4, 0.7, v, size=32, color=ST_RED if i < 2 else INK, bold=True)
+        _text(s, x + 0.25, y + 0.98, 2.4, 0.5, label, size=11.5, color=GREY)
 
 
 def architecture_slide(prs, page):
     s = prs.slides.add_slide(prs.slide_layouts[6])
     # Compact header so the diagram can use almost the whole slide.
-    _rect(s, 0, 0, 13.333, 0.55, NAVY)
-    _rect(s, 0, 0.55, 13.333, 0.04, ORANGE)
-    _text(s, 0.4, 0.08, 1.4, 0.4, "OVERVIEW", size=11, color=ORANGE, bold=True, anchor=MSO_ANCHOR.MIDDLE)
-    _text(s, 1.55, 0.05, 11, 0.45, "Target architecture (AWS reference) · daily batch scoring", size=18, color=WHITE,
-          bold=True, anchor=MSO_ANCHOR.MIDDLE)
-    _picture_fit(s, DOCS / "architecture" / "architecture.png", 0.1, 0.65, 13.13, 6.75, crop_top=ARCH_TITLE_CROP)
-    _text(s, 12.6, 7.15, 0.6, 0.3, str(page), size=10, color=GREY, align=PP_ALIGN.RIGHT)
+    _rect(s, 0, 0, 0.18, 0.62, ST_RED)
+    _text(s, 0.45, 0.1, 1.3, 0.42, "OVERVIEW", size=11, color=ST_RED, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+    _text(s, 1.65, 0.06, 6.6, 0.5, "Target architecture · AWS reference", size=20, color=INK, bold=True,
+          anchor=MSO_ANCHOR.MIDDLE)
+    # Native legend for the PoC highlight (the diagram's own legend row is cropped away)
+    _rect(s, 8.05, 0.1, 4.83, 0.44, RED_TINT, ST_RED, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+    _rect(s, 8.17, 0.19, 0.26, 0.26, WHITE, ST_RED, shape=MSO_SHAPE.ROUNDED_RECTANGLE, line_w=2.25)
+    _pill(s, 8.52, 0.2, 0.85, 0.24, "★ PoC", ST_RED, size=8.5)
+    _text(s, 9.42, 0.1, 3.46, 0.44, "= built in this repo  ·  unmarked = target design", size=9.5,
+          color=INK, anchor=MSO_ANCHOR.MIDDLE)
+    _rect(s, 0.5, 0.64, 12.33, 0.01, LINE)
+    _picture_fit(s, DOCS / "architecture" / "architecture.png", 0.1, 0.7, 13.13, 6.68, crop_top=ARCH_TITLE_CROP)
+    _text(s, 12.6, 7.15, 0.6, 0.3, f"{page:02d}", size=10, color=ST_RED, bold=True, align=PP_ALIGN.RIGHT)
 
 
 def index_slide(prs, page):
     s = prs.slides.add_slide(prs.slide_layouts[6])
-    _header(s, "Decision log", "INDEX", page)
-    rows, cols = len(ADRS) + 1, 4
-    tbl = s.shapes.add_table(rows, cols, Inches(0.5), Inches(1.2), Inches(12.3), Inches(5.7)).table
-    widths = [1.2, 1.7, 4.0, 5.4]
-    for i, w in enumerate(widths):
-        tbl.columns[i].width = Inches(w)
-    for j, h in enumerate(["ID", "Area", "Decision", "Summary"]):
-        c = tbl.cell(0, j)
-        c.text = h
-        c.fill.solid()
-        c.fill.fore_color.rgb = NAVY
-    for i, a in enumerate(ADRS, start=1):
-        for j, v in enumerate([a["id"], a["area"], a["title"], a["decision"][0].replace("`", "")]):
-            c = tbl.cell(i, j)
-            c.text = v
-            c.fill.solid()
-            c.fill.fore_color.rgb = WHITE if i % 2 else LIGHT
-    for ri, r in enumerate(tbl.rows):
-        r.height = Emu(int(Inches(5.7) / rows))
-        for c in r.cells:
-            c.margin_top = c.margin_bottom = Inches(0.02)
-            for p in c.text_frame.paragraphs:
-                for run in p.runs:
-                    run.font.size, run.font.name = Pt(10), FONT
-                    run.font.color.rgb = WHITE if ri == 0 else NAVY
-                    run.font.bold = ri == 0
+    _header(s, "Decision log", "Index", page)
+    rows = [[a["id"], a["area"], a["title"], a["decision"][0].replace("`", "")] for a in ADRS]
+    tbl = _table(s, 0.5, 1.3, 12.33, 5.55, ["ID", "Area", "Decision", "Summary"], rows, [1.15, 1.65, 3.9, 5.63], size=10)
+    for r in tbl.rows:
+        r.height = Emu(int(Inches(5.55) / (len(ADRS) + 1)))
+    for i in range(1, len(ADRS) + 1):
+        for run in tbl.cell(i, 0).text_frame.paragraphs[0].runs:
+            run.font.color.rgb, run.font.bold = ST_RED, True
 
 
 def adr_slide(prs, a, page):
     s = prs.slides.add_slide(prs.slide_layouts[6])
-    _header(s, a["title"], f"{a['id']} · {a['area'].upper()}", page)
-    badge = _rect(s, 11.45, 0.28, 1.45, 0.38, GREEN, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-    badge.text_frame.text = "ACCEPTED"
-    for p in badge.text_frame.paragraphs:
-        p.alignment = PP_ALIGN.CENTER
-        for r in p.runs:
-            r.font.size, r.font.bold, r.font.name = Pt(11), True, FONT
-            r.font.color.rgb = WHITE
+    _header(s, a["title"], f"{a['id']}  ·  {a['area']}", page)
+    _pill(s, 11.43, 0.42, 1.4, 0.36, "ACCEPTED", ST_RED, size=10.5)
 
     img = a.get("image")
     left_w = 6.2
-    _section(s, 0.5, 1.15, left_w, "Context", GREY)
-    _text(s, 0.5, 1.55, left_w, 1.5, a["context"], size=12, color=NAVY, bullet=True, spacing=2)
-    _rect(s, 0.5, 3.05, left_w, 0.04, LINE)
-    _section(s, 0.5, 3.2, left_w, "Decision", TEAL)
-    box = _rect(s, 0.5, 3.6, left_w, 1.95, RGBColor(0xEE, 0xF8, 0xF6), RGBColor(0xB5, 0xE3, 0xDA))
-    box.text_frame.text = ""
-    _text(s, 0.65, 3.68, left_w - 0.3, 1.85, a["decision"], size=12, color=NAVY, bullet=True, spacing=3)
-    _section(s, 0.5, 5.7, 3.0, "Consequences  +", GREEN)
-    _text(s, 0.5, 6.08, 3.05, 1.0, a["pros"], size=10.5, color=NAVY, bullet=True, spacing=1)
-    _section(s, 3.65, 5.7, 3.0, "Consequences  −", RED)
-    _text(s, 3.65, 6.08, 3.05, 1.0, a["cons"], size=10.5, color=NAVY, bullet=True, spacing=1)
+    _section(s, 0.5, 1.3, left_w, "Context")
+    _text(s, 0.5, 1.72, left_w, 1.35, a["context"], size=12, bullet=True, spacing=2, bullet_color=GREY)
+    _section(s, 0.5, 3.15, left_w, "Decision")
+    _rect(s, 0.5, 3.55, left_w, 2.0, LIGHT)
+    _rect(s, 0.5, 3.55, 0.07, 2.0, ST_RED)
+    _text(s, 0.72, 3.65, left_w - 0.35, 1.85, a["decision"], size=12, bullet=True, spacing=3)
+    _section(s, 0.5, 5.7, 3.0, "Benefits")
+    _text(s, 0.5, 6.08, 3.05, 0.9, a["pros"], size=10.5, bullet=True, spacing=1, bullet_color=CHARCOAL)
+    _section(s, 3.65, 5.7, 3.0, "Trade-offs")
+    _text(s, 3.65, 6.08, 3.05, 0.9, a["cons"], size=10.5, bullet=True, spacing=1)
 
-    rx, rw = 7.05, 5.8
-    _section(s, rx, 1.15, rw, "Alternatives considered", NAVY)
+    rx, rw = 7.05, 5.78
+    _section(s, rx, 1.3, rw, "Alternatives considered")
     alt_h = 0.55 * len(a["alternatives"]) + 0.35
-    tbl = s.shapes.add_table(len(a["alternatives"]) + 1, 2, Inches(rx), Inches(1.55), Inches(rw), Inches(alt_h)).table
-    tbl.columns[0].width, tbl.columns[1].width = Inches(2.0), Inches(rw - 2.0)
-    for j, h in enumerate(["Option", "Why not chosen"]):
-        tbl.cell(0, j).text = h
-    for i, (o, why) in enumerate(a["alternatives"], start=1):
-        tbl.cell(i, 0).text, tbl.cell(i, 1).text = o, why
-    for ri, r in enumerate(tbl.rows):
-        for c in r.cells:
-            c.fill.solid()
-            c.fill.fore_color.rgb = NAVY if ri == 0 else (WHITE if ri % 2 else LIGHT)
-            c.margin_top = c.margin_bottom = Inches(0.03)
-            for p in c.text_frame.paragraphs:
-                for run in p.runs:
-                    run.font.size, run.font.name = Pt(10.5), FONT
-                    run.font.bold = ri == 0
-                    run.font.color.rgb = WHITE if ri == 0 else NAVY
+    _table(s, rx, 1.72, rw, alt_h, ["Option", "Why not chosen"], [list(x) for x in a["alternatives"]], [2.0, rw - 2.0])
     if img:
-        top = 1.55 + alt_h + 0.25
-        _picture_fit(s, DOCS / img, rx, top, rw, 6.95 - top,
+        top = 1.72 + alt_h + 0.25
+        _picture_fit(s, DOCS / img, rx, top, rw, 6.9 - top,
                      crop_top=ARCH_TITLE_CROP if img.startswith("architecture/") else 0.0)
 
 
 def closing_slide(prs, page):
     s = prs.slides.add_slide(prs.slide_layouts[6])
-    _header(s, "Open decisions and next steps", "FOLLOW-UP", page)
+    _header(s, "Open decisions and next steps", "Follow-up", page)
     items = [
         ("Proposed", "Probability calibration (isotonic) before showing % to planners"),
         ("Proposed", "Separate NFF target to avoid unnecessary removals"),
@@ -400,16 +426,10 @@ def closing_slide(prs, page):
         ("Open", "Cloud platform aligned with airline IT standard (AWS reference vs Azure / Databricks)"),
     ]
     for i, (st, txt) in enumerate(items):
-        y = 1.3 + i * 0.85
-        col = ORANGE if st == "Open" else TEAL
-        b = _rect(s, 0.6, y, 1.4, 0.45, col, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-        b.text_frame.text = st.upper()
-        for p in b.text_frame.paragraphs:
-            p.alignment = PP_ALIGN.CENTER
-            for r in p.runs:
-                r.font.size, r.font.bold, r.font.name = Pt(11), True, FONT
-                r.font.color.rgb = WHITE
-        _text(s, 2.2, y + 0.02, 10.5, 0.5, txt, size=15, color=NAVY)
+        y = 1.45 + i * 0.86
+        _rect(s, 0.5, y - 0.1, 12.33, 0.7, LIGHT if i % 2 == 0 else WHITE)
+        _pill(s, 0.7, y + 0.02, 1.4, 0.4, st.upper(), ST_RED if st == "Open" else CHARCOAL, size=10)
+        _text(s, 2.35, y - 0.02, 10.3, 0.5, txt, size=15, anchor=MSO_ANCHOR.MIDDLE)
 
 
 def build() -> Path:
