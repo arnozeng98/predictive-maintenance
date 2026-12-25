@@ -2,6 +2,8 @@
 
 Proof of concept that predicts whether an aircraft component will have an **unscheduled removal within the next 30 flight cycles**. It produces a daily risk score, an alert flag and an explanation for every installed component, keeping to an MRO alert budget of at most 5 alerts per 100 active components.
 
+🌐 **Live site:** [pdm.arnozeng.com](https://pdm.arnozeng.com/) ([MCC dashboard demo](https://pdm.arnozeng.com/dashboard/))
+
 ## Documentation
 
 | Document | Content |
@@ -45,7 +47,8 @@ tools/
   render_drawio.py       render .drawio to PNG without the desktop app
   build_adr_deck.py      ADR deck (pptx)
 tests/           leakage, labelling and metric tests
-docs/            report, TSD, ADR deck, architecture, dashboard, figures, result tables
+docs/            report, TSD, ADR deck, architecture, dashboard, figures, result tables (published via GitHub Pages)
+deploy/cloudflare/  Worker serving the Pages site on pdm.arnozeng.com (`npx wrangler deploy`)
 ```
 
 ## Quick start
