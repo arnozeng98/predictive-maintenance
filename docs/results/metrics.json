@@ -1,0 +1,795 @@
+{
+  "data": {
+    "tables": {
+      "aircraft": 92,
+      "components": 1114,
+      "flight_cycles": 80694,
+      "installations": 2779,
+      "sensor_readings": 537278,
+      "fault_codes": 65807,
+      "maintenance_actions": 24159
+    },
+    "aircraft": 92,
+    "components": 1114,
+    "positions": 644,
+    "removals": {
+      "UNSCHEDULED": 1956,
+      "SCHEDULED": 179
+    },
+    "shop_findings": {
+      "CONFIRMED": 1805,
+      "SERVICEABLE": 179,
+      "NFF": 151
+    },
+    "snapshots": 564858,
+    "positive_rate": 0.01917650099671068,
+    "sensor_missing_rate": {
+      "temp": 0.056294879001187466,
+      "vibration": 0.18805534564973814,
+      "pressure": 0.05648472485380008,
+      "current": 0.056201817308730306
+    },
+    "sentinel_values": 2183,
+    "outliers_removed_by_bounds": 3840,
+    "components_moved_between_aircraft": 859
+  },
+  "split": {
+    "train": {
+      "rows": 268556,
+      "positives": 5252,
+      "positive_rate": 0.0195564426041496,
+      "start": "2023-01-01",
+      "end": "2024-06-28",
+      "aircraft": 71
+    },
+    "val": {
+      "rows": 80950,
+      "positives": 1621,
+      "positive_rate": 0.020024706609017912,
+      "start": "2024-07-15",
+      "end": "2024-12-28",
+      "aircraft": 71
+    },
+    "test": {
+      "rows": 106771,
+      "positives": 2011,
+      "positive_rate": 0.018834702306806155,
+      "start": "2025-01-15",
+      "end": "2025-06-30",
+      "aircraft": 92
+    },
+    "holdout_aircraft": [
+      "AC007",
+      "AC008",
+      "AC017",
+      "AC033",
+      "AC044",
+      "AC049",
+      "AC056",
+      "AC057",
+      "AC062",
+      "AC067",
+      "AC076",
+      "AC078",
+      "AC081"
+    ]
+  },
+  "model_comparison": [
+    {
+      "model": "rule_baseline",
+      "split": "val",
+      "pr_auc": 0.5147266936847944,
+      "roc_auc": 0.93813932138041,
+      "prevalence": 0.020024706609017912,
+      "alerts_per_100_mean": 3.9742767527110674,
+      "alerts_per_100_p95": 5.432595573440644,
+      "alerts_per_100_max": 6.036217303822937,
+      "event_recall": 0.9006622516556292,
+      "events": 302,
+      "median_lead_cycles": 27.0,
+      "snapshot_recall": 0.7742134484885873,
+      "snapshot_precision": 0.3891472868217054,
+      "work_orders": 514,
+      "early_warning_work_orders": 251,
+      "false_work_orders": 146,
+      "net_saving": 5765000.0
+    },
+    {
+      "model": "rule_baseline",
+      "split": "test",
+      "pr_auc": 0.5042772429097488,
+      "roc_auc": 0.9181418435716958,
+      "prevalence": 0.018834702306806155,
+      "alerts_per_100_mean": 3.067060247273624,
+      "alerts_per_100_p95": 3.881987577639751,
+      "alerts_per_100_max": 4.53781512605042,
+      "event_recall": 0.832,
+      "events": 375,
+      "median_lead_cycles": 27.0,
+      "snapshot_recall": 0.6852312282446544,
+      "snapshot_precision": 0.420763358778626,
+      "work_orders": 554,
+      "early_warning_work_orders": 266,
+      "false_work_orders": 132,
+      "net_saving": 6666000.0
+    },
+    {
+      "model": "logistic_regression",
+      "split": "val",
+      "pr_auc": 0.6811531253656974,
+      "roc_auc": 0.9447403499069295,
+      "prevalence": 0.020024706609017912,
+      "alerts_per_100_mean": 3.1974590865148724,
+      "alerts_per_100_p95": 4.426559356136821,
+      "alerts_per_100_max": 4.82897384305835,
+      "event_recall": 0.8940397350993378,
+      "events": 302,
+      "median_lead_cycles": 27.0,
+      "snapshot_recall": 0.8223318938926588,
+      "snapshot_precision": 0.5138781804163454,
+      "work_orders": 363,
+      "early_warning_work_orders": 238,
+      "false_work_orders": 32,
+      "net_saving": 5892000.0
+    },
+    {
+      "model": "logistic_regression",
+      "split": "test",
+      "pr_auc": 0.6660424495740459,
+      "roc_auc": 0.9298397568622672,
+      "prevalence": 0.018834702306806155,
+      "alerts_per_100_mean": 2.5532056829911136,
+      "alerts_per_100_p95": 3.322344322344322,
+      "alerts_per_100_max": 3.881987577639751,
+      "event_recall": 0.8533333333333334,
+      "events": 375,
+      "median_lead_cycles": 27.0,
+      "snapshot_recall": 0.7598209845847836,
+      "snapshot_precision": 0.5607339449541284,
+      "work_orders": 448,
+      "early_warning_work_orders": 274,
+      "false_work_orders": 34,
+      "net_saving": 6989000.0
+    },
+    {
+      "model": "lightgbm",
+      "split": "val",
+      "pr_auc": 0.781481555937271,
+      "roc_auc": 0.9373297589671556,
+      "prevalence": 0.020024706609017912,
+      "alerts_per_100_mean": 2.9521135865618677,
+      "alerts_per_100_p95": 4.0241448692152915,
+      "alerts_per_100_max": 4.426559356136821,
+      "event_recall": 0.8973509933774835,
+      "events": 302,
+      "median_lead_cycles": 27.0,
+      "snapshot_recall": 0.8556446637877854,
+      "snapshot_precision": 0.5791231732776618,
+      "work_orders": 336,
+      "early_warning_work_orders": 259,
+      "false_work_orders": 9,
+      "net_saving": 5948500.0
+    },
+    {
+      "model": "lightgbm",
+      "split": "test",
+      "pr_auc": 0.7563650108065434,
+      "roc_auc": 0.9268266705703586,
+      "prevalence": 0.018834702306806155,
+      "alerts_per_100_mean": 2.6030792395387152,
+      "alerts_per_100_p95": 3.3997077091706243,
+      "alerts_per_100_max": 3.7267080745341614,
+      "event_recall": 0.8666666666666667,
+      "events": 375,
+      "median_lead_cycles": 27.0,
+      "snapshot_recall": 0.8065638985579314,
+      "snapshot_precision": 0.5834532374100719,
+      "work_orders": 414,
+      "early_warning_work_orders": 298,
+      "false_work_orders": 12,
+      "net_saving": 7132000.0
+    }
+  ],
+  "thresholds": {
+    "rule_baseline": 0.9608361049010129,
+    "logistic_regression": 0.8830366717467222,
+    "lightgbm": 0.3880591009616473
+  },
+  "champion": "lightgbm",
+  "lightgbm_best_iteration": 685,
+  "segments": [
+    {
+      "segment": "all",
+      "rows": 106771,
+      "positives": 2011,
+      "events": 375,
+      "event_recall": 0.8666666666666667,
+      "snapshot_recall": 0.8065638985579314,
+      "alerts_per_100": 2.6030792395387152
+    },
+    {
+      "segment": "aircraft: seen_aircraft",
+      "rows": 82999,
+      "positives": 1653,
+      "events": 317,
+      "event_recall": 0.8548895899053628,
+      "snapshot_recall": 0.7882637628554144,
+      "alerts_per_100": 2.656658513957999
+    },
+    {
+      "segment": "aircraft: holdout_aircraft",
+      "rows": 15197,
+      "positives": 315,
+      "events": 50,
+      "event_recall": 0.98,
+      "snapshot_recall": 0.946031746031746,
+      "alerts_per_100": 3.58623412515628
+    },
+    {
+      "segment": "aircraft: new_delivery",
+      "rows": 8575,
+      "positives": 43,
+      "events": 8,
+      "event_recall": 0.625,
+      "snapshot_recall": 0.4883720930232558,
+      "alerts_per_100": 0.3434065934065934
+    },
+    {
+      "segment": "serial never seen in training",
+      "rows": 29976,
+      "positives": 343,
+      "events": 63,
+      "event_recall": 0.8412698412698413,
+      "snapshot_recall": 0.7696793002915452,
+      "alerts_per_100": 1.3785647782346164
+    },
+    {
+      "segment": "recently installed (<100 cycles)",
+      "rows": 9089,
+      "positives": 19,
+      "events": 5,
+      "event_recall": 0.2,
+      "snapshot_recall": 0.05263157894736842,
+      "alerts_per_100": 0.1274070501318185
+    },
+    {
+      "segment": "supplier lot EDP-3001-L24X (drift)",
+      "rows": 5411,
+      "positives": 79,
+      "events": 16,
+      "event_recall": 1.0,
+      "snapshot_recall": 0.8607594936708861,
+      "alerts_per_100": 1.6196240980698402
+    },
+    {
+      "segment": "B737 fleet (no vibration channel)",
+      "rows": 14028,
+      "positives": 318,
+      "events": 72,
+      "event_recall": 0.9027777777777778,
+      "snapshot_recall": 0.8176100628930818,
+      "alerts_per_100": 3.3433133732534928
+    },
+    {
+      "segment": "part BLV-3602",
+      "rows": 30506,
+      "positives": 644,
+      "events": 121,
+      "event_recall": 0.8925619834710744,
+      "snapshot_recall": 0.8555900621118012,
+      "alerts_per_100": 3.0787422126280437
+    },
+    {
+      "segment": "part EDP-3001",
+      "rows": 30506,
+      "positives": 527,
+      "events": 105,
+      "event_recall": 0.9047619047619048,
+      "snapshot_recall": 0.8273244781783681,
+      "alerts_per_100": 2.480467640081635
+    },
+    {
+      "segment": "part FCV-2101",
+      "rows": 15253,
+      "positives": 363,
+      "events": 62,
+      "event_recall": 0.8548387096774194,
+      "snapshot_recall": 0.7851239669421488,
+      "alerts_per_100": 3.0258567176183955
+    },
+    {
+      "segment": "part FPU-2801",
+      "rows": 15253,
+      "positives": 230,
+      "events": 41,
+      "event_recall": 0.8292682926829268,
+      "snapshot_recall": 0.7739130434782608,
+      "alerts_per_100": 2.213184341915488
+    },
+    {
+      "segment": "part STR-8001",
+      "rows": 15253,
+      "positives": 247,
+      "events": 46,
+      "event_recall": 0.7608695652173914,
+      "snapshot_recall": 0.6963562753036437,
+      "alerts_per_100": 1.8640939118177693
+    }
+  ],
+  "recall_by_true_cause": [
+    {
+      "true_cause": "DEGRADATION",
+      "events": 325,
+      "recall": 0.9969230769230769
+    },
+    {
+      "true_cause": "NFF_BURST",
+      "events": 32,
+      "recall": 0.0
+    },
+    {
+      "true_cause": "SUDDEN",
+      "events": 18,
+      "recall": 0.05555555555555555
+    }
+  ],
+  "missing_data_stress_test": [
+    {
+      "scenario": "as observed",
+      "pr_auc": 0.7563650108065434,
+      "event_recall": 0.8666666666666667,
+      "alerts_per_100": 2.6030792395387152
+    },
+    {
+      "scenario": "+30% sensor values missing",
+      "pr_auc": 0.747871784424111,
+      "event_recall": 0.8666666666666667,
+      "alerts_per_100": 2.573443009315115
+    },
+    {
+      "scenario": "all sensors missing",
+      "pr_auc": 0.6221846774123247,
+      "event_recall": 0.8373333333333334,
+      "alerts_per_100": 2.9572211469816616
+    }
+  ],
+  "risk_list_day": {
+    "date": "2025-06-30",
+    "active": 644,
+    "alerts": 16,
+    "removals_next_30": 14,
+    "removals_caught": 12
+  },
+  "case_studies": [
+    {
+      "case": "true_alert",
+      "date": "2025-05-10",
+      "aircraft": "AC079",
+      "position": "EDP-ENG1",
+      "serial": "SN000352",
+      "risk_score": 0.9992141959849191,
+      "alert": true,
+      "label": 1,
+      "cycles_to_removal": 7.0,
+      "true_cause": "DEGRADATION",
+      "shop_finding": "CONFIRMED",
+      "drivers": [
+        {
+          "feature": "Severe (level 2-3) faults last 30 days",
+          "value": 42.0,
+          "shap": 4.895536878785687
+        },
+        {
+          "feature": "temp shift from own post-install baseline (sigma)",
+          "value": 2.7010103608731533,
+          "shap": 1.5793881647385486
+        },
+        {
+          "feature": "Fault messages last 30 days",
+          "value": 42.0,
+          "shap": 1.3420281282887048
+        },
+        {
+          "feature": "vibration shift from own post-install baseline (sigma)",
+          "value": 2.73050770866268,
+          "shap": 1.0190164816221676
+        },
+        {
+          "feature": "temp vs fleet peers, 7-day mean (sigma)",
+          "value": 2.421850974303067,
+          "shap": 0.7923804770676184
+        }
+      ]
+    },
+    {
+      "case": "false_alert",
+      "date": "2025-05-19",
+      "aircraft": "AC035",
+      "position": "FCV-PACK1",
+      "serial": "SN000552",
+      "risk_score": 0.9170510633438956,
+      "alert": true,
+      "label": 0,
+      "cycles_to_removal": 136.0,
+      "true_cause": "DEGRADATION",
+      "shop_finding": "CONFIRMED",
+      "drivers": [
+        {
+          "feature": "Cycles since overhaul",
+          "value": 789.0,
+          "shap": 1.3889295807486943
+        },
+        {
+          "feature": "Fault messages last 3 days",
+          "value": 12.0,
+          "shap": 0.9294332983056113
+        },
+        {
+          "feature": "Fault messages last 30 days",
+          "value": 14.0,
+          "shap": 0.8630352132378295
+        },
+        {
+          "feature": "Severe (level 2-3) faults last 30 days",
+          "value": 7.0,
+          "shap": 0.7234207943338714
+        },
+        {
+          "feature": "Fault messages last 7 days",
+          "value": 12.0,
+          "shap": 0.6502577959237595
+        }
+      ]
+    },
+    {
+      "case": "missed_removal",
+      "date": "2025-03-02",
+      "aircraft": "AC036",
+      "position": "STR-ENG1",
+      "serial": "SN000035",
+      "risk_score": 0.09565593593055075,
+      "alert": false,
+      "label": 1,
+      "cycles_to_removal": 0.0,
+      "true_cause": "NFF_BURST",
+      "shop_finding": "NFF",
+      "drivers": [
+        {
+          "feature": "Fault messages last 3 days",
+          "value": 4.0,
+          "shap": 1.5576837238174779
+        },
+        {
+          "feature": "Fault messages last 7 days",
+          "value": 5.0,
+          "shap": 0.4787532852017748
+        },
+        {
+          "feature": "Days since last fault message",
+          "value": 0.0,
+          "shap": 0.4666676844132778
+        },
+        {
+          "feature": "Cycles since overhaul",
+          "value": 496.0,
+          "shap": 0.45095506566706245
+        },
+        {
+          "feature": "Cycles since new",
+          "value": 7735.0,
+          "shap": 0.3843477771868528
+        }
+      ]
+    }
+  ],
+  "global_importance_top15": {
+    "cso": 0.3327173499970582,
+    "csn": 0.3076817424724655,
+    "severe_faults_30d": 0.24790679100475704,
+    "temp_delta7": 0.24434444282004833,
+    "aircraft_age_years": 0.23322023786129026,
+    "cycles_since_install": 0.20210260432489555,
+    "temp_trend": 0.18681422564604075,
+    "days_since_install": 0.17594239555873917,
+    "prior_installs": 0.1692930317652564,
+    "cycles_30d": 0.16164119150185194,
+    "part_number": 0.15402229484769855,
+    "vibration_dev7": 0.12724526535724917,
+    "pressure_delta7": 0.12679081543171752,
+    "temp_dev7": 0.12251109547398413,
+    "pressure_dev7": 0.12080697600490284
+  },
+  "importance_by_family": {
+    "data availability": 0.00732649081872558,
+    "fault/maintenance log": 0.1340080078900198,
+    "sensor": 0.3765890148124942,
+    "usage/context": 0.4820764864787604
+  },
+  "importance_by_family_alerted_rows": {
+    "data availability": 0.003026098053391477,
+    "fault/maintenance log": 0.4272635476831459,
+    "sensor": 0.39311916891010024,
+    "usage/context": 0.17659118535336232
+  },
+  "logistic_top_coefficients": {
+    "cat__aircraft_type_B737-800": -1.092146796560065,
+    "num__missingindicator_vibration_dev7": 1.0751646270830524,
+    "num__cycles_since_install": -0.8510253117490666,
+    "num__severe_faults_30d": 0.8155499838000407,
+    "num__days_since_install": 0.7072438656211215,
+    "cat__climate_zone_cold": -0.552274214017419,
+    "cat__part_number_FPU-2801": -0.5428631550263439,
+    "num__temp_delta7": 0.48437292283016053,
+    "num__missingindicator_vibration_trend": -0.46258819577315985,
+    "num__cso": -0.3774527016254223
+  },
+  "monitoring_monthly": [
+    {
+      "month": "2025-01",
+      "alerts_per_100": 2.4374133575311308,
+      "event_recall": 0.7837837837837838,
+      "removals": 37,
+      "psi_risk_score": 0.015682952475842876,
+      "psi_cso": 0.027929928789052098,
+      "psi_csn": 0.06282115076478277,
+      "psi_severe_faults_30d": 0.006109440503088522,
+      "psi_temp_delta7": 0.017220447351181115,
+      "psi_aircraft_age_years": 0.0797026202495553,
+      "psi_cycles_since_install": 0.01936750872958753
+    },
+    {
+      "month": "2025-02",
+      "alerts_per_100": 2.3719589959881877,
+      "event_recall": 0.8392857142857143,
+      "removals": 56,
+      "psi_risk_score": 0.02901296568631183,
+      "psi_cso": 0.03306378181231975,
+      "psi_csn": 0.11225327637942106,
+      "psi_severe_faults_30d": 0.007591201597084364,
+      "psi_temp_delta7": 0.013569503684897276,
+      "psi_aircraft_age_years": 0.07070068834058453,
+      "psi_cycles_since_install": 0.025568241453498758
+    },
+    {
+      "month": "2025-03",
+      "alerts_per_100": 2.810058104588259,
+      "event_recall": 0.9,
+      "removals": 70,
+      "psi_risk_score": 0.023696611822626095,
+      "psi_cso": 0.02343648984218649,
+      "psi_csn": 0.11199691059839709,
+      "psi_severe_faults_30d": 0.0022659048418299165,
+      "psi_temp_delta7": 0.002145426074123934,
+      "psi_aircraft_age_years": 0.07861061796546039,
+      "psi_cycles_since_install": 0.030018988399809987
+    },
+    {
+      "month": "2025-04",
+      "alerts_per_100": 2.339544513457557,
+      "event_recall": 0.8387096774193549,
+      "removals": 62,
+      "psi_risk_score": 0.004694302114589462,
+      "psi_cso": 0.016996232568386536,
+      "psi_csn": 0.1324845150600586,
+      "psi_severe_faults_30d": 0.002444161921361317,
+      "psi_temp_delta7": 0.005096154073437422,
+      "psi_aircraft_age_years": 0.048237136669459425,
+      "psi_cycles_since_install": 0.019589357906524853
+    },
+    {
+      "month": "2025-05",
+      "alerts_per_100": 2.6748146663995196,
+      "event_recall": 0.8787878787878788,
+      "removals": 66,
+      "psi_risk_score": 0.005138342689508335,
+      "psi_cso": 0.011578085395048392,
+      "psi_csn": 0.15913506566817268,
+      "psi_severe_faults_30d": 0.007222534228362128,
+      "psi_temp_delta7": 0.007180627447299355,
+      "psi_aircraft_age_years": 0.044560019533076756,
+      "psi_cycles_since_install": 0.01426815574128125
+    },
+    {
+      "month": "2025-06",
+      "alerts_per_100": 2.888198757763975,
+      "event_recall": 0.9142857142857143,
+      "removals": 70,
+      "psi_risk_score": 0.006590190645266083,
+      "psi_cso": 0.016329321709464044,
+      "psi_csn": 0.1503548578672871,
+      "psi_severe_faults_30d": 0.004147068472183074,
+      "psi_temp_delta7": 0.005288758396875814,
+      "psi_aircraft_age_years": 0.051448403291317266,
+      "psi_cycles_since_install": 0.016001500418003935
+    }
+  ],
+  "temp_base_offset_yoy": [
+    {
+      "month": "2024-01",
+      "DXB": -0.0,
+      "HKG": -0.01,
+      "LHR": 0.09,
+      "PEK": 0.0,
+      "SIN": -0.02,
+      "SYD": 0.01
+    },
+    {
+      "month": "2024-02",
+      "DXB": 0.03,
+      "HKG": 0.07,
+      "LHR": 0.05,
+      "PEK": 0.05,
+      "SIN": -0.01,
+      "SYD": -0.03
+    },
+    {
+      "month": "2024-03",
+      "DXB": -0.01,
+      "HKG": 0.06,
+      "LHR": 0.0,
+      "PEK": 0.05,
+      "SIN": -0.01,
+      "SYD": -0.05
+    },
+    {
+      "month": "2024-04",
+      "DXB": -0.0,
+      "HKG": 0.08,
+      "LHR": -0.04,
+      "PEK": 0.02,
+      "SIN": -0.08,
+      "SYD": -0.08
+    },
+    {
+      "month": "2024-05",
+      "DXB": 0.01,
+      "HKG": 0.09,
+      "LHR": -0.02,
+      "PEK": 0.06,
+      "SIN": -0.04,
+      "SYD": -0.07
+    },
+    {
+      "month": "2024-06",
+      "DXB": 0.01,
+      "HKG": 0.07,
+      "LHR": 0.01,
+      "PEK": -0.05,
+      "SIN": 0.0,
+      "SYD": -0.03
+    },
+    {
+      "month": "2024-07",
+      "DXB": 0.02,
+      "HKG": 0.07,
+      "LHR": -0.0,
+      "PEK": 0.01,
+      "SIN": -0.02,
+      "SYD": 0.04
+    },
+    {
+      "month": "2024-08",
+      "DXB": -0.02,
+      "HKG": 0.06,
+      "LHR": 0.07,
+      "PEK": -0.01,
+      "SIN": -0.01,
+      "SYD": 0.05
+    },
+    {
+      "month": "2024-09",
+      "DXB": -0.04,
+      "HKG": 0.02,
+      "LHR": -0.01,
+      "PEK": -0.04,
+      "SIN": -0.07,
+      "SYD": 0.04
+    },
+    {
+      "month": "2024-10",
+      "DXB": -0.05,
+      "HKG": -0.01,
+      "LHR": 0.03,
+      "PEK": -0.08,
+      "SIN": -0.0,
+      "SYD": 0.06
+    },
+    {
+      "month": "2024-11",
+      "DXB": -0.05,
+      "HKG": -0.04,
+      "LHR": -0.0,
+      "PEK": -0.03,
+      "SIN": -0.04,
+      "SYD": -0.01
+    },
+    {
+      "month": "2024-12",
+      "DXB": -0.01,
+      "HKG": 0.0,
+      "LHR": -0.04,
+      "PEK": -0.06,
+      "SIN": -0.01,
+      "SYD": 0.02
+    },
+    {
+      "month": "2025-01",
+      "DXB": 0.04,
+      "HKG": 0.04,
+      "LHR": -0.03,
+      "PEK": -0.04,
+      "SIN": 0.02,
+      "SYD": 0.01
+    },
+    {
+      "month": "2025-02",
+      "DXB": 0.03,
+      "HKG": 0.01,
+      "LHR": -0.08,
+      "PEK": 0.01,
+      "SIN": -0.03,
+      "SYD": -0.01
+    },
+    {
+      "month": "2025-03",
+      "DXB": 0.02,
+      "HKG": -0.03,
+      "LHR": -0.1,
+      "PEK": 0.71,
+      "SIN": -0.09,
+      "SYD": -0.04
+    },
+    {
+      "month": "2025-04",
+      "DXB": -0.09,
+      "HKG": -0.14,
+      "LHR": -0.1,
+      "PEK": 0.64,
+      "SIN": -0.08,
+      "SYD": -0.08
+    },
+    {
+      "month": "2025-05",
+      "DXB": -0.14,
+      "HKG": -0.24,
+      "LHR": -0.21,
+      "PEK": 0.56,
+      "SIN": -0.17,
+      "SYD": -0.18
+    },
+    {
+      "month": "2025-06",
+      "DXB": -0.15,
+      "HKG": -0.22,
+      "LHR": -0.22,
+      "PEK": 0.58,
+      "SIN": -0.15,
+      "SYD": -0.21
+    },
+    {
+      "month": "2025-07",
+      "DXB": -0.19,
+      "HKG": -0.21,
+      "LHR": -0.2,
+      "PEK": 0.58,
+      "SIN": -0.13,
+      "SYD": -0.29
+    }
+  ],
+  "edp_lot_reliability_since_2024_09": [
+    {
+      "lot_group": "L24X (new supplier lot)",
+      "installs": 53,
+      "unscheduled": 19,
+      "unit_days": 7328,
+      "unscheduled_per_1000_unit_days": 2.5927947598253276
+    },
+    {
+      "lot_group": "other lots",
+      "installs": 176,
+      "unscheduled": 36,
+      "unit_days": 26147,
+      "unscheduled_per_1000_unit_days": 1.376830993995487
+    }
+  ]
+}
