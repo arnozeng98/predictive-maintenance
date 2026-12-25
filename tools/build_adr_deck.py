@@ -1,6 +1,6 @@
 """Build the Architecture Decision Record deck.
 
-    python tools/build_adr_deck.py   ->  docs/adr/Predictive-Maintenance_ADR.pptx
+    python tools/build_adr_deck.py   ->  docs/adr/predictive-maintenance-adr.pptx
 Requires python-pptx and the figures produced by `python -m pdm.pipeline` and tools/build_architecture.py.
 """
 
@@ -16,7 +16,7 @@ from pptx.util import Emu, Inches, Pt
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
-OUT = DOCS / "adr" / "Predictive-Maintenance_ADR.pptx"
+OUT = DOCS / "adr" / "predictive-maintenance-adr.pptx"
 
 # ST Engineering visual identity (taken from stengg.com stylesheet): brand red, charcoal greys, Inter.
 ST_RED = RGBColor(0xE6, 0x3C, 0x4F)

@@ -7,7 +7,7 @@ Proof of concept that predicts whether an aircraft component will have an unsche
 | 🖥 [MCC risk dashboard (live demo)](dashboard/) | Daily risk list, SHAP reasons, approve / defer / reject, drift alerts |
 | 📄 [PoC report](report.md) | Approach, results, design decisions, limitations |
 | 🛠 [Technical specification (TSD)](tsd.md) | Data contracts, features, model, scoring service, APIs, monitoring |
-| 🧭 [Architecture Decision Records (pptx)](adr/Predictive-Maintenance_ADR.pptx) | 13 ADRs with alternatives and trade-offs |
+| 🧭 [Architecture Decision Records (pptx)](adr/predictive-maintenance-adr.pptx) | 13 ADRs with alternatives and trade-offs |
 | 🗺 [Architecture diagram (draw.io)](architecture/architecture.drawio) | AWS reference architecture; PoC components highlighted |
 | 📦 [Mock dataset (OneDrive)](https://1drv.ms/u/c/df68911c068015b1/IQDhiMQDs_78QLkRmHM03RYLAZsi456u04OmU-4OskKvY5M?e=FW0ynE) | 8 CSV tables, reproducible with `python -m pdm.simulate` |
 | 💻 [Source code](https://github.com/arnozeng98/predictive-maintenance) | Python package `pdm`, tests, tools |

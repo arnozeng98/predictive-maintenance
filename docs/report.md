@@ -246,7 +246,7 @@ The model degrades gracefully because fault and maintenance logs are a redundant
 
 ## 10. Production design
 
-The detailed design is in the [Technical Specification Document](tsd.md), and the key decisions are in the [ADR deck](adr/Predictive-Maintenance_ADR.pptx). The reference architecture is below; its editable draw.io source is [architecture.drawio](architecture/architecture.drawio).
+The detailed design is in the [Technical Specification Document](tsd.md), and the key decisions are in the [ADR deck](adr/predictive-maintenance-adr.pptx). The reference architecture is below; its editable draw.io source is [architecture.drawio](architecture/architecture.drawio).
 
 ![Architecture](architecture/architecture.png)
 
